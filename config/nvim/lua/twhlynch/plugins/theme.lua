@@ -151,6 +151,8 @@ return {
 					highlights.ScrollbarSearch = { fg = c.delta }
 
 					highlights.IncSearch = { fg = c.delta, bold = true }
+
+					highlights["@label.special.lc3"] = { link = "@function.lc3" }
 				end,
 			})
 			vim.cmd("colorscheme vague")
