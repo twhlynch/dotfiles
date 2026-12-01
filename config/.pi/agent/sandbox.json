@@ -4,7 +4,7 @@
 	"allowSystemTemp": true,
 	"enableAccessRequestTool": true,
 	"filesystem": {
-		"allowRead": [".", "/tmp", "~/.agents", "~/.pi"],
+		"allowRead": [".", "/tmp", "~/.agents", "~/.pi", "~/.local/share/nvim/lazy"],
 		"allowWrite": [".", "/tmp", "~/.agents", "~/.pi"],
 		"denyRead": [],
 		"denyWrite": []
