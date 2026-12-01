@@ -1,6 +1,7 @@
 {
 	"defaultThinkingLevel": "medium",
 	"showHardwareCursor": true,
-	"lastChangelogVersion": "1.5.2",
-	"packages": ["npm:pi-sandbox", "npm:@ff-labs/pi-fff"]
+	"lastChangelogVersion": "1.7.0",
+	"packages": ["npm:pi-sandbox", "npm:@ff-labs/pi-fff"],
+	"theme": "vague"
 }

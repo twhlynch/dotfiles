@@ -4,8 +4,8 @@
 	"allowSystemTemp": true,
 	"enableAccessRequestTool": true,
 	"filesystem": {
-		"allowRead": [".", "/tmp", "~/.agents"],
-		"allowWrite": [".", "/tmp", "~/.agents"],
+		"allowRead": [".", "/tmp", "~/.agents", "~/.pi"],
+		"allowWrite": [".", "/tmp", "~/.agents", "~/.pi"],
 		"denyRead": [],
 		"denyWrite": []
 	},
