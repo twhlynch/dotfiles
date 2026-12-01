@@ -43,3 +43,8 @@ vim.api.nvim_create_autocmd("FileType", {
 		end, { buffer = true, silent = true, desc = "Delete quickfix item" })
 	end,
 })
+
+vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
+	pattern = "*/waybar/*.css",
+	command = "set ft=less",
+})

@@ -43,6 +43,7 @@ return {
 
 			-- custom override register
 			vim.treesitter.language.register("json", "jsonc")
+			vim.treesitter.language.register("css", "less")
 
 			vim.api.nvim_create_autocmd("FileType", {
 				group = vim.api.nvim_create_augroup("TreesitterSetup", { clear = true }),
