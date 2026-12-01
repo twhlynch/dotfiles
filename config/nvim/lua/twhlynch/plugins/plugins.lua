@@ -121,5 +121,6 @@ return {
 			ttl_days = 7,
 			severity = vim.diagnostic.severity.HINT,
 		},
+		nerdfont_cheatsheet = { enabled = true },
 	},
 }
