@@ -14,11 +14,17 @@ variables:
     command_start: (?=(?:^|(?<=[;|&()]))[ \t]*(?:{{env_assignment}})*(?:env[ \t]+)?(?:[^\s;|&()]+/)?
     command_end: \b[^<\r\n]*{{unknown_heredoc}})
 
+    inline_start: (?<![\w./-])(?:[^\s<>;&|()"'\\]+/)?
+    inline_word: (?:[^\s<>;&|()"'\\]|\\.|"(?:\\.|[^"\\])*"|'[^']*')+
+    inline_args: (?:[ \t]+{{inline_word}})*?[ \t]+
+    inline_value: (?:[ \t]*=?)(?=['"])
+
 contexts:
     main:
         - match: ""
           push: scope:source.shell.bash
           with_prototype:
+              - include: inline-commands
               - include: heredocs
 
     heredocs:
@@ -313,3 +319,283 @@ contexts:
     shell-bash-heredoc:
         - match: ""
           push: [scope:source.shell.bash, heredoc-command]
+
+    # inline calls
+
+    inline-commands:
+        - match: '{{inline_start}}(?:python[\d.]*|pypy3?)(?={{inline_args}}-c{{inline_value}})'
+          scope: meta.function-call.shell
+          push: python-inline-header
+
+        - match: "{{inline_start}}(?:sh|bash|zsh|ksh|dash|ash)(?={{inline_args}}-[a-zA-Z]*c[a-zA-Z]*{{inline_value}})"
+          scope: meta.function-call.shell
+          push: shell-inline-header
+
+        - match: "{{inline_start}}(?:node|nodejs)(?={{inline_args}}(?:-e|--eval|-p|--print){{inline_value}})"
+          scope: meta.function-call.shell
+          push: javascript-inline-header
+
+        - match: "{{inline_start}}(?:deno|bun|ts-node)(?={{inline_args}}(?:eval|-e|--eval|-p|--print){{inline_value}})"
+          scope: meta.function-call.shell
+          push: typescript-inline-header
+
+        - match: '{{inline_start}}ruby[\d.]*(?={{inline_args}}-e{{inline_value}})'
+          scope: meta.function-call.shell
+          push: ruby-inline-header
+
+        - match: '{{inline_start}}perl[\d.]*(?={{inline_args}}(?:-e|-E){{inline_value}})'
+          scope: meta.function-call.shell
+          push: perl-inline-header
+
+        - match: '{{inline_start}}lua[\d.]*(?={{inline_args}}-e{{inline_value}})'
+          scope: meta.function-call.shell
+          push: lua-inline-header
+
+    python-inline-header:
+        - match: '[ \t]*(-c)(?={{inline_value}})'
+          captures:
+              1: variable.parameter.option.shell
+          set: python-inline-string
+        - match: '[ \t]+--?[\w-]+'
+          scope: variable.parameter.option.shell
+        - match: ""
+          embed: scope:source.shell.bash
+          escape: '(?=[ \t]+-c{{inline_value}})'
+
+    python-inline-string:
+        - match: '[ \t=]*('')'
+          captures:
+              1: punctuation.definition.string.begin.shell
+          embed: scope:source.python
+          escape: '(?:\\)*('')'
+          escape_captures:
+              1: punctuation.definition.string.end.shell
+        - match: '[ \t=]*(")'
+          captures:
+              1: punctuation.definition.string.begin.shell
+          embed: python-inline-double-code
+          escape: '(?<!\\)(?:\\\\)*(")'
+          escape_captures:
+              1: punctuation.definition.string.end.shell
+        - match: ""
+          pop: true
+
+    shell-inline-header:
+        - match: '[ \t]*(-[a-zA-Z]*c[a-zA-Z]*)(?={{inline_value}})'
+          captures:
+              1: variable.parameter.option.shell
+          set: shell-inline-string
+        - match: '[ \t]+--?[\w-]+'
+          scope: variable.parameter.option.shell
+        - match: ""
+          embed: scope:source.shell.bash
+          escape: '(?=[ \t]+-[a-zA-Z]*c[a-zA-Z]*{{inline_value}})'
+
+    shell-inline-string:
+        - match: '[ \t=]*('')'
+          captures:
+              1: punctuation.definition.string.begin.shell
+          embed: scope:source.shell.bash
+          escape: '(?:\\)*('')'
+          escape_captures:
+              1: punctuation.definition.string.end.shell
+        - match: '[ \t=]*(")'
+          captures:
+              1: punctuation.definition.string.begin.shell
+          embed: shell-inline-double-code
+          escape: '(?<!\\)(?:\\\\)*(")'
+          escape_captures:
+              1: punctuation.definition.string.end.shell
+        - match: ""
+          pop: true
+
+    javascript-inline-header:
+        - match: '[ \t]*((?:-e|--eval|-p|--print))(?={{inline_value}})'
+          captures:
+              1: variable.parameter.option.shell
+          set: javascript-inline-string
+        - match: '[ \t]+--?[\w-]+'
+          scope: variable.parameter.option.shell
+        - match: ""
+          embed: scope:source.shell.bash
+          escape: '(?=[ \t]+(?:-e|--eval|-p|--print){{inline_value}})'
+
+    javascript-inline-string:
+        - match: '[ \t=]*('')'
+          captures:
+              1: punctuation.definition.string.begin.shell
+          embed: scope:source.js
+          escape: '(?:\\)*('')'
+          escape_captures:
+              1: punctuation.definition.string.end.shell
+        - match: '[ \t=]*(")'
+          captures:
+              1: punctuation.definition.string.begin.shell
+          embed: javascript-inline-double-code
+          escape: '(?<!\\)(?:\\\\)*(")'
+          escape_captures:
+              1: punctuation.definition.string.end.shell
+        - match: ""
+          pop: true
+
+    typescript-inline-header:
+        - match: '[ \t]*((?:eval|-e|--eval|-p|--print))(?={{inline_value}})'
+          captures:
+              1: variable.parameter.option.shell
+          set: typescript-inline-string
+        - match: '[ \t]+--?[\w-]+'
+          scope: variable.parameter.option.shell
+        - match: ""
+          embed: scope:source.shell.bash
+          escape: '(?=[ \t]+(?:eval|-e|--eval|-p|--print){{inline_value}})'
+
+    typescript-inline-string:
+        - match: '[ \t=]*('')'
+          captures:
+              1: punctuation.definition.string.begin.shell
+          embed: scope:source.ts
+          escape: '(?:\\)*('')'
+          escape_captures:
+              1: punctuation.definition.string.end.shell
+        - match: '[ \t=]*(")'
+          captures:
+              1: punctuation.definition.string.begin.shell
+          embed: typescript-inline-double-code
+          escape: '(?<!\\)(?:\\\\)*(")'
+          escape_captures:
+              1: punctuation.definition.string.end.shell
+        - match: ""
+          pop: true
+
+    ruby-inline-header:
+        - match: '[ \t]*(-e)(?={{inline_value}})'
+          captures:
+              1: variable.parameter.option.shell
+          set: ruby-inline-string
+        - match: '[ \t]+--?[\w-]+'
+          scope: variable.parameter.option.shell
+        - match: ""
+          embed: scope:source.shell.bash
+          escape: '(?=[ \t]+-e{{inline_value}})'
+
+    ruby-inline-string:
+        - match: '[ \t=]*('')'
+          captures:
+              1: punctuation.definition.string.begin.shell
+          embed: scope:source.ruby
+          escape: '(?:\\)*('')'
+          escape_captures:
+              1: punctuation.definition.string.end.shell
+        - match: '[ \t=]*(")'
+          captures:
+              1: punctuation.definition.string.begin.shell
+          embed: ruby-inline-double-code
+          escape: '(?<!\\)(?:\\\\)*(")'
+          escape_captures:
+              1: punctuation.definition.string.end.shell
+        - match: ""
+          pop: true
+
+    perl-inline-header:
+        - match: '[ \t]*((?:-e|-E))(?={{inline_value}})'
+          captures:
+              1: variable.parameter.option.shell
+          set: perl-inline-string
+        - match: '[ \t]+--?[\w-]+'
+          scope: variable.parameter.option.shell
+        - match: ""
+          embed: scope:source.shell.bash
+          escape: '(?=[ \t]+(?:-e|-E){{inline_value}})'
+
+    perl-inline-string:
+        - match: '[ \t=]*('')'
+          captures:
+              1: punctuation.definition.string.begin.shell
+          embed: scope:source.perl
+          escape: '(?:\\)*('')'
+          escape_captures:
+              1: punctuation.definition.string.end.shell
+        - match: '[ \t=]*(")'
+          captures:
+              1: punctuation.definition.string.begin.shell
+          embed: perl-inline-double-code
+          escape: '(?<!\\)(?:\\\\)*(")'
+          escape_captures:
+              1: punctuation.definition.string.end.shell
+        - match: ""
+          pop: true
+
+    lua-inline-header:
+        - match: '[ \t]*(-e)(?={{inline_value}})'
+          captures:
+              1: variable.parameter.option.shell
+          set: lua-inline-string
+        - match: '[ \t]+--?[\w-]+'
+          scope: variable.parameter.option.shell
+        - match: ""
+          embed: scope:source.shell.bash
+          escape: '(?=[ \t]+-e{{inline_value}})'
+
+    lua-inline-string:
+        - match: '[ \t=]*('')'
+          captures:
+              1: punctuation.definition.string.begin.shell
+          embed: scope:source.lua
+          escape: '(?:\\)*('')'
+          escape_captures:
+              1: punctuation.definition.string.end.shell
+        - match: '[ \t=]*(")'
+          captures:
+              1: punctuation.definition.string.begin.shell
+          embed: lua-inline-double-code
+          escape: '(?<!\\)(?:\\\\)*(")'
+          escape_captures:
+              1: punctuation.definition.string.end.shell
+        - match: ""
+          pop: true
+
+    inline-shell-escapes:
+        - match: '\\["$`\\]'
+          scope: constant.character.escape.shell
+
+    python-inline-double-code:
+        - match: ""
+          push: scope:source.python
+          with_prototype:
+              - include: inline-shell-escapes
+
+    shell-inline-double-code:
+        - match: ""
+          push: scope:source.shell.bash
+          with_prototype:
+              - include: inline-shell-escapes
+
+    javascript-inline-double-code:
+        - match: ""
+          push: scope:source.js
+          with_prototype:
+              - include: inline-shell-escapes
+
+    typescript-inline-double-code:
+        - match: ""
+          push: scope:source.ts
+          with_prototype:
+              - include: inline-shell-escapes
+
+    ruby-inline-double-code:
+        - match: ""
+          push: scope:source.ruby
+          with_prototype:
+              - include: inline-shell-escapes
+
+    perl-inline-double-code:
+        - match: ""
+          push: scope:source.perl
+          with_prototype:
+              - include: inline-shell-escapes
+
+    lua-inline-double-code:
+        - match: ""
+          push: scope:source.lua
+          with_prototype:
+              - include: inline-shell-escapes
