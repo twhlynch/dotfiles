@@ -33,7 +33,7 @@ async function highlightWithBat(command: string, cwd: string, signal: AbortSigna
 	const output = await runFormatter(
 		"bat",
 		[
-			"--language=bash",
+			"--language=PiBash",
 			"--theme=Vague",
 			"--style=plain",
 			"--color=always",

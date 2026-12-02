@@ -1,0 +1,188 @@
+%YAML 1.2
+---
+name: PiBash
+scope: source.shell.bash.pibash
+
+contexts:
+    main:
+        - match: ""
+          push: scope:source.shell.bash
+          with_prototype:
+              - include: heredocs
+
+    heredocs:
+        - match: (<<-?)\s*(['"]?)(PY|PYTHON)\2\s*$
+          captures:
+              1: keyword.operator.heredoc.shell
+              2: punctuation.definition.string.begin.shell
+              3: entity.name.tag.heredoc.shell
+          embed: scope:source.python
+          embed_scope: source.python.embedded.shell
+          escape: ^\s*\3\s*$
+          escape_captures:
+              0: entity.name.tag.heredoc.shell
+
+        - match: (<<-?)\s*(['"]?)(JS|JAVASCRIPT|NODE|JSX)\2\s*$
+          captures:
+              1: keyword.operator.heredoc.shell
+              2: punctuation.definition.string.begin.shell
+              3: entity.name.tag.heredoc.shell
+          embed: scope:source.js
+          embed_scope: source.js.embedded.shell
+          escape: ^\s*\3\s*$
+          escape_captures:
+              0: entity.name.tag.heredoc.shell
+
+        - match: (<<-?)\s*(['"]?)(TS|TYPESCRIPT)\2\s*$
+          captures:
+              1: keyword.operator.heredoc.shell
+              2: punctuation.definition.string.begin.shell
+              3: entity.name.tag.heredoc.shell
+          embed: scope:source.ts
+          embed_scope: source.ts.embedded.shell
+          escape: ^\s*\3\s*$
+          escape_captures:
+              0: entity.name.tag.heredoc.shell
+
+        - match: (<<-?)\s*(['"]?)(TSX)\2\s*$
+          captures:
+              1: keyword.operator.heredoc.shell
+              2: punctuation.definition.string.begin.shell
+              3: entity.name.tag.heredoc.shell
+          embed: scope:source.tsx
+          embed_scope: source.tsx.embedded.shell
+          escape: ^\s*\3\s*$
+          escape_captures:
+              0: entity.name.tag.heredoc.shell
+
+        - match: (<<-?)\s*(['"]?)(JSON)\2\s*$
+          captures:
+              1: keyword.operator.heredoc.shell
+              2: punctuation.definition.string.begin.shell
+              3: entity.name.tag.heredoc.shell
+          embed: scope:source.json
+          embed_scope: source.json.embedded.shell
+          escape: ^\s*\3\s*$
+          escape_captures:
+              0: entity.name.tag.heredoc.shell
+
+        - match: (<<-?)\s*(['"]?)(YAML|YML)\2\s*$
+          captures:
+              1: keyword.operator.heredoc.shell
+              2: punctuation.definition.string.begin.shell
+              3: entity.name.tag.heredoc.shell
+          embed: scope:source.yaml
+          embed_scope: source.yaml.embedded.shell
+          escape: ^\s*\3\s*$
+          escape_captures:
+              0: entity.name.tag.heredoc.shell
+
+        - match: (<<-?)\s*(['"]?)(TOML)\2\s*$
+          captures:
+              1: keyword.operator.heredoc.shell
+              2: punctuation.definition.string.begin.shell
+              3: entity.name.tag.heredoc.shell
+          embed: scope:source.toml
+          embed_scope: source.toml.embedded.shell
+          escape: ^\s*\3\s*$
+          escape_captures:
+              0: entity.name.tag.heredoc.shell
+
+        - match: (<<-?)\s*(['"]?)(SQL)\2\s*$
+          captures:
+              1: keyword.operator.heredoc.shell
+              2: punctuation.definition.string.begin.shell
+              3: entity.name.tag.heredoc.shell
+          embed: scope:source.sql
+          embed_scope: source.sql.embedded.shell
+          escape: ^\s*\3\s*$
+          escape_captures:
+              0: entity.name.tag.heredoc.shell
+
+        - match: (<<-?)\s*(['"]?)(HTML)\2\s*$
+          captures:
+              1: keyword.operator.heredoc.shell
+              2: punctuation.definition.string.begin.shell
+              3: entity.name.tag.heredoc.shell
+          embed: scope:text.html.basic
+          embed_scope: text.html.basic.embedded.shell
+          escape: ^\s*\3\s*$
+          escape_captures:
+              0: entity.name.tag.heredoc.shell
+
+        - match: (<<-?)\s*(['"]?)(CSS)\2\s*$
+          captures:
+              1: keyword.operator.heredoc.shell
+              2: punctuation.definition.string.begin.shell
+              3: entity.name.tag.heredoc.shell
+          embed: scope:source.css
+          embed_scope: source.css.embedded.shell
+          escape: ^\s*\3\s*$
+          escape_captures:
+              0: entity.name.tag.heredoc.shell
+
+        - match: (<<-?)\s*(['"]?)(XML)\2\s*$
+          captures:
+              1: keyword.operator.heredoc.shell
+              2: punctuation.definition.string.begin.shell
+              3: entity.name.tag.heredoc.shell
+          embed: scope:text.xml
+          embed_scope: text.xml.embedded.shell
+          escape: ^\s*\3\s*$
+          escape_captures:
+              0: entity.name.tag.heredoc.shell
+
+        - match: (<<-?)\s*(['"]?)(MD|MARKDOWN)\2\s*$
+          captures:
+              1: keyword.operator.heredoc.shell
+              2: punctuation.definition.string.begin.shell
+              3: entity.name.tag.heredoc.shell
+          embed: scope:text.html.markdown
+          embed_scope: text.html.markdown.embedded.shell
+          escape: ^\s*\3\s*$
+          escape_captures:
+              0: entity.name.tag.heredoc.shell
+
+        - match: (<<-?)\s*(['"]?)(RB|RUBY)\2\s*$
+          captures:
+              1: keyword.operator.heredoc.shell
+              2: punctuation.definition.string.begin.shell
+              3: entity.name.tag.heredoc.shell
+          embed: scope:source.ruby
+          embed_scope: source.ruby.embedded.shell
+          escape: ^\s*\3\s*$
+          escape_captures:
+              0: entity.name.tag.heredoc.shell
+
+        - match: (<<-?)\s*(['"]?)(PL|PERL)\2\s*$
+          captures:
+              1: keyword.operator.heredoc.shell
+              2: punctuation.definition.string.begin.shell
+              3: entity.name.tag.heredoc.shell
+          embed: scope:source.perl
+          embed_scope: source.perl.embedded.shell
+          escape: ^\s*\3\s*$
+          escape_captures:
+              0: entity.name.tag.heredoc.shell
+
+        - match: (<<-?)\s*(['"]?)(LUA)\2\s*$
+          captures:
+              1: keyword.operator.heredoc.shell
+              2: punctuation.definition.string.begin.shell
+              3: entity.name.tag.heredoc.shell
+          embed: scope:source.lua
+          embed_scope: source.lua.embedded.shell
+          escape: ^\s*\3\s*$
+          escape_captures:
+              0: entity.name.tag.heredoc.shell
+
+        - match: (<<-?)\s*(['"]?)(SH|BASH|SHELL|ZSH)\2\s*$
+          captures:
+              1: keyword.operator.heredoc.shell
+              2: punctuation.definition.string.begin.shell
+              3: entity.name.tag.heredoc.shell
+          embed: scope:source.shell.bash
+          embed_scope: source.shell.embedded.shell
+          escape: ^\s*\3\s*$
+          escape_captures:
+              0: entity.name.tag.heredoc.shell
