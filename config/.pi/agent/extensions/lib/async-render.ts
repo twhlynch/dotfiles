@@ -1,7 +1,13 @@
 import { execFile } from "node:child_process";
-import { visibleWidth } from "@earendil-works/pi-tui";
 
 type RenderJob = (signal: AbortSignal) => Promise<void>;
+
+type FormatterOptions = {
+	cwd: string;
+	signal: AbortSignal;
+	maxBuffer?: number;
+	preserveLineFill?: boolean;
+};
 
 /** Defer subprocess work until after layout, favoring the last rendered rows. */
 export class RenderQueue {
@@ -75,47 +81,36 @@ export class RenderQueue {
 	}
 }
 
-/** Replace erase-to-EOL with spaces while the formatter's background is still active. */
-function fillLines(output: string, width: number) {
-	return output
-		.split("\n")
-		.map((line) => {
-			let addedWidth = 0;
-			return line.replace(/\x1b\[(?:0)?K/g, (_escape, offset: number) => {
-				const spaces = Math.max(0, width - visibleWidth(line.slice(0, offset)) - addedWidth);
-				addedWidth += spaces;
-				return " ".repeat(spaces);
-			});
-		})
-		.join("\n");
+/** Discourage terminal queries and cursor control, as LazyGit does for diff renderers. */
+function formatterEnv() {
+	const env = { ...process.env };
+	for (const key of Object.keys(env)) {
+		if (/^(TERM(?:_PROGRAM(?:_VERSION)?)?|TERMINAL_(?:EMULATOR|NAME|VERSION_.*))$/.test(key)) {
+			delete env[key];
+		}
+	}
+	env.TERM = "dumb";
+	return env;
 }
 
-/** Run a bounded formatter, preserving ANSI colors but not terminal erase commands. */
+/** Run a bounded formatter; line-fill escapes can be retained for parsing, never direct display. */
 export async function runFormatter(
 	file: string,
 	args: string[],
 	input: string,
-	{
-		cwd,
-		signal,
-		maxBuffer = 2 * 1024 * 1024,
-		width,
-	}: {
-		cwd: string;
-		signal: AbortSignal;
-		maxBuffer?: number;
-		width?: number;
-	},
+	{ cwd, signal, maxBuffer = 2 * 1024 * 1024, preserveLineFill = false }: FormatterOptions,
 ) {
 	return new Promise<string | undefined>((resolve) => {
 		const child = execFile(
 			file,
 			args,
-			{ cwd, signal, encoding: "utf8", timeout: 2000, maxBuffer },
+			{ cwd, signal, env: formatterEnv(), encoding: "utf8", timeout: 2000, maxBuffer },
 			(error, stdout) => {
 				if (error) return resolve(undefined);
-				const output = width === undefined ? stdout : fillLines(stdout, width);
-				resolve(output.replace(/\x1b\[[0-2]?K/g, ""));
+				const output = stdout.replace(/\x1b\[([0-2]?)K/g, (escape, mode: string) =>
+					preserveLineFill && (mode === "" || mode === "0") ? escape : "",
+				);
+				resolve(output);
 			},
 		);
 		// A missing or cancelled formatter can exit before stdin is written.

@@ -5,8 +5,9 @@ import type {
 	Theme,
 	ToolRenderers,
 } from "@earendil-works/pi-coding-agent";
-import { type Component, Box, Text, truncateToWidth, visibleWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
+import { type Component, Box, Text, truncateToWidth } from "@earendil-works/pi-tui";
 import { RenderQueue, runFormatter } from "./lib/async-render.js";
+import { type DiffLine, diffLayout, parseDiffLines, wrapDiff } from "./lib/diff-lines.js";
 
 /** Render just this edit's patch, using the same Delta options as LazyGit. */
 async function renderWithDelta(patch: string, width: number, cwd: string, signal: AbortSignal) {
@@ -18,9 +19,11 @@ async function renderWithDelta(patch: string, width: number, cwd: string, signal
 			cwd,
 			signal,
 			maxBuffer: 4 * 1024 * 1024,
+			preserveLineFill: true,
 		},
 	);
-	return output?.trimEnd() || undefined;
+	const text = output?.trimEnd();
+	return text ? parseDiffLines(`\n${text}`) : undefined;
 }
 
 /** Restore the surrounding background after resets without replacing Delta's change colors. */
@@ -33,48 +36,11 @@ function createDiffBackground(theme: Theme) {
 		);
 }
 
-/** Delta restores the line's base background after any emphasized spans. */
-function diffLineBackground(line: string) {
-	let background = "";
-	for (const match of line.matchAll(/\x1b\[([\d;]*)m/g)) {
-		const codes = match[1].split(";").map(Number);
-		for (let index = 0; index < codes.length; index++) {
-			const code = codes[index];
-			if (code === 38 || code === 48) {
-				const length = codes[index + 1] === 2 ? 5 : 3;
-				if (code === 48) background = `\x1b[${codes.slice(index, index + length).join(";")}m`;
-				index += length - 1;
-			} else if ((code >= 40 && code <= 47) || (code >= 100 && code <= 107)) {
-				background = `\x1b[${code}m`;
-			}
-		}
-	}
-	return background;
-}
-
-function diffLayout(width: number, padding: number) {
-	const margin = Math.min(padding, Math.max(0, Math.floor((width - 1) / 2)));
-	return { contentWidth: Math.max(1, width - margin * 2), gutter: " ".repeat(margin) };
-}
-
-/** Fill each visual row after wrapping, keeping the outer padding uncolored. */
-function wrapDiff(output: string, width: number, padding: number) {
-	const { contentWidth, gutter } = diffLayout(width, padding);
-	return output.split("\n").flatMap((line) => {
-		const background = diffLineBackground(line);
-		return wrapTextWithAnsi(line, contentWidth).map((wrapped) => {
-			const content = truncateToWidth(wrapped, contentWidth, "");
-			const fill = " ".repeat(Math.max(0, contentWidth - visibleWidth(content)));
-			return `${gutter}${content}\x1b[0m${background}${fill}\x1b[0m${gutter}`;
-		});
-	});
-}
-
 /** Cache Delta output by width without blocking Pi's synchronous render loop. */
 class DeltaDiff implements Component {
 	private width: number | undefined;
 	private generation = 0;
-	private output: string | undefined;
+	private lines: DiffLine[] | undefined;
 	private renderedLines: string[] | undefined;
 
 	constructor(
@@ -99,7 +65,7 @@ class DeltaDiff implements Component {
 		// Preserve array identity so Pi's parent containers can reuse their caches too.
 		if (this.renderedLines) return this.renderedLines;
 		const lines =
-			this.output === undefined ? this.fallback.render(width) : wrapDiff(this.output, width, this.padding);
+			this.lines === undefined ? this.fallback.render(width) : wrapDiff(this.lines, width, this.padding);
 		this.renderedLines = lines.map((line) => this.background(truncateToWidth(line, width)));
 		return this.renderedLines;
 	}
@@ -116,10 +82,10 @@ class DeltaDiff implements Component {
 	}
 
 	private async load(width: number, generation: number, signal: AbortSignal) {
-		const output = await renderWithDelta(this.patch, width, this.cwd, signal);
+		const lines = await renderWithDelta(this.patch, width, this.cwd, signal);
 		if (signal.aborted || generation !== this.generation) return;
 
-		this.output = output === undefined ? undefined : `\n${output}`;
+		this.lines = lines;
 		this.renderedLines = undefined;
 		this.requestRender();
 	}
