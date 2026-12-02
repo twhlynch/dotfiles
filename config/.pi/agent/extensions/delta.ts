@@ -13,7 +13,7 @@ import { type DiffLine, diffLayout, parseDiffLines, wrapDiff } from "./lib/diff-
 async function renderWithDelta(patch: string, width: number, cwd: string, signal: AbortSignal) {
 	const output = await runFormatter(
 		"delta",
-		["--dark", "--paging=never", "--tabs=4", "--true-color=always", `--width=${width}`],
+		["--dark", "--paging=never", "--tabs=4", "--true-color=always", "--file-style=omit", `--width=${width}`],
 		patch,
 		{
 			cwd,
@@ -22,8 +22,8 @@ async function renderWithDelta(patch: string, width: number, cwd: string, signal
 			preserveLineFill: true,
 		},
 	);
-	const text = output?.trimEnd();
-	return text ? parseDiffLines(`\n${text}`) : undefined;
+	const text = output?.replace(/^(?:\r?\n)+/, "").trimEnd();
+	return text ? parseDiffLines(text) : undefined;
 }
 
 /** Restore the surrounding background after resets without replacing Delta's change colors. */
