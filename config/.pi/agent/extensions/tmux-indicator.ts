@@ -39,7 +39,9 @@ export default function (pi: ExtensionAPI) {
 		return chain;
 	};
 
-	const updateState = (ctx: ExtensionContext) => setState(waitingForUser || sandboxAttention ? ASK : !ctx.isIdle() ? SPINNER : sawError ? ERROR : IDLE);
+	const updateState = (ctx: ExtensionContext) => {
+		return setState(waitingForUser || sandboxAttention ? ASK : !ctx.isIdle() ? SPINNER : sawError ? ERROR : IDLE);
+	};
 
 	pi.on("session_start", (_event, ctx) => {
 		void updateState(ctx);
@@ -51,7 +53,10 @@ export default function (pi: ExtensionAPI) {
 	});
 
 	pi.on("agent_end", (event) => {
-		sawError = event.messages?.some((message) => message.role === "assistant" && message.stopReason === "error") ?? false;
+		sawError =
+			event.messages?.some((message) => {
+				return message.role === "assistant" && message.stopReason === "error";
+			}) ?? false;
 	});
 
 	pi.on("agent_settled", (_event, ctx) => {

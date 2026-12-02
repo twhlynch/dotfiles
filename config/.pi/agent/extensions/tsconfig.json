@@ -7,7 +7,9 @@
 		"skipLibCheck": true,
 		"baseUrl": ".",
 		"paths": {
-			"@earendil-works/*": ["../../../../../.pi/agent/install/releases/1.5.2/node_modules/@earendil-works/*/dist/index.d.ts"],
+			"@earendil-works/*": [
+				"../../../../../.pi/agent/install/releases/1.5.2/node_modules/@earendil-works/*/dist/index.d.ts"
+			],
 			"typebox": ["../../../../../.pi/agent/install/releases/1.5.2/node_modules/typebox/build/index.d.mts"],
 			"typebox/*": ["../../../../../.pi/agent/install/releases/1.5.2/node_modules/typebox/build/*"]
 		}
