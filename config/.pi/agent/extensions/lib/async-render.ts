@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { visibleWidth } from "@earendil-works/pi-tui";
 
 type RenderJob = (signal: AbortSignal) => Promise<void>;
 
@@ -74,19 +75,48 @@ export class RenderQueue {
 	}
 }
 
+/** Replace erase-to-EOL with spaces while the formatter's background is still active. */
+function fillLines(output: string, width: number) {
+	return output
+		.split("\n")
+		.map((line) => {
+			let addedWidth = 0;
+			return line.replace(/\x1b\[(?:0)?K/g, (_escape, offset: number) => {
+				const spaces = Math.max(0, width - visibleWidth(line.slice(0, offset)) - addedWidth);
+				addedWidth += spaces;
+				return " ".repeat(spaces);
+			});
+		})
+		.join("\n");
+}
+
 /** Run a bounded formatter, preserving ANSI colors but not terminal erase commands. */
 export async function runFormatter(
 	file: string,
 	args: string[],
 	input: string,
-	{ cwd, signal, maxBuffer = 2 * 1024 * 1024 }: { cwd: string; signal: AbortSignal; maxBuffer?: number },
+	{
+		cwd,
+		signal,
+		maxBuffer = 2 * 1024 * 1024,
+		width,
+	}: {
+		cwd: string;
+		signal: AbortSignal;
+		maxBuffer?: number;
+		width?: number;
+	},
 ) {
 	return new Promise<string | undefined>((resolve) => {
 		const child = execFile(
 			file,
 			args,
 			{ cwd, signal, encoding: "utf8", timeout: 2000, maxBuffer },
-			(error, stdout) => resolve(error ? undefined : stdout.replace(/\x1b\[[0-2]?K/g, "")),
+			(error, stdout) => {
+				if (error) return resolve(undefined);
+				const output = width === undefined ? stdout : fillLines(stdout, width);
+				resolve(output.replace(/\x1b\[[0-2]?K/g, ""));
+			},
 		);
 		// A missing or cancelled formatter can exit before stdin is written.
 		child.stdin?.on("error", () => {});

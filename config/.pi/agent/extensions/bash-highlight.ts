@@ -42,10 +42,7 @@ async function highlightWithBat(command: string, cwd: string, signal: AbortSigna
 			"--tabs=4",
 		],
 		command,
-		{
-			cwd,
-			signal,
-		},
+		{ cwd, signal },
 	);
 	if (!output) return undefined;
 	return foregroundOnly(output).replace(/\r?\n$/, "") || undefined;
@@ -60,7 +57,6 @@ class BashCall extends Text {
 	generation = 0;
 	fallbackTheme: Theme | undefined;
 	fallback: string | undefined;
-	content: string | undefined;
 }
 
 export default function (pi: ExtensionAPI) {
@@ -114,10 +110,7 @@ export default function (pi: ExtensionAPI) {
 				content += command ? (text.highlighted ?? text.fallback ?? command) : theme.fg("muted", "…");
 				if (timeout !== undefined) content += theme.fg("muted", ` (timeout: ${timeout}s)`);
 
-				if (text.content !== content) {
-					text.content = content;
-					text.setText(content);
-				}
+				text.setText(content);
 				return text;
 			},
 		} satisfies ToolRenderers;

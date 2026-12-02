@@ -5,7 +5,7 @@ import type {
 	Theme,
 	ToolRenderers,
 } from "@earendil-works/pi-coding-agent";
-import { type Component, Box, Text, truncateToWidth } from "@earendil-works/pi-tui";
+import { type Component, Box, Text, truncateToWidth, visibleWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
 import { RenderQueue, runFormatter } from "./lib/async-render.js";
 
 /** Render just this edit's patch, using the same Delta options as LazyGit. */
@@ -33,13 +33,49 @@ function createDiffBackground(theme: Theme) {
 		);
 }
 
+/** Delta restores the line's base background after any emphasized spans. */
+function diffLineBackground(line: string) {
+	let background = "";
+	for (const match of line.matchAll(/\x1b\[([\d;]*)m/g)) {
+		const codes = match[1].split(";").map(Number);
+		for (let index = 0; index < codes.length; index++) {
+			const code = codes[index];
+			if (code === 38 || code === 48) {
+				const length = codes[index + 1] === 2 ? 5 : 3;
+				if (code === 48) background = `\x1b[${codes.slice(index, index + length).join(";")}m`;
+				index += length - 1;
+			} else if ((code >= 40 && code <= 47) || (code >= 100 && code <= 107)) {
+				background = `\x1b[${code}m`;
+			}
+		}
+	}
+	return background;
+}
+
+function diffLayout(width: number, padding: number) {
+	const margin = Math.min(padding, Math.max(0, Math.floor((width - 1) / 2)));
+	return { contentWidth: Math.max(1, width - margin * 2), gutter: " ".repeat(margin) };
+}
+
+/** Fill each visual row after wrapping, keeping the outer padding uncolored. */
+function wrapDiff(output: string, width: number, padding: number) {
+	const { contentWidth, gutter } = diffLayout(width, padding);
+	return output.split("\n").flatMap((line) => {
+		const background = diffLineBackground(line);
+		return wrapTextWithAnsi(line, contentWidth).map((wrapped) => {
+			const content = truncateToWidth(wrapped, contentWidth, "");
+			const fill = " ".repeat(Math.max(0, contentWidth - visibleWidth(content)));
+			return `${gutter}${content}\x1b[0m${background}${fill}\x1b[0m${gutter}`;
+		});
+	});
+}
+
 /** Cache Delta output by width without blocking Pi's synchronous render loop. */
 class DeltaDiff implements Component {
 	private width: number | undefined;
 	private generation = 0;
-	private hasOutput = false;
+	private output: string | undefined;
 	private renderedLines: string[] | undefined;
-	private readonly text: Text;
 
 	constructor(
 		readonly patch: string,
@@ -49,23 +85,22 @@ class DeltaDiff implements Component {
 		private background: (line: string) => string,
 		private readonly requestRender: () => void,
 		private readonly queue: RenderQueue,
-	) {
-		this.text = new Text("", padding, 0);
-	}
+	) {}
 
 	render(width: number) {
 		if (this.width !== width) {
 			this.width = width;
 			this.renderedLines = undefined;
 			const generation = ++this.generation;
-			const contentWidth = Math.max(1, width - this.padding * 2);
+			const { contentWidth } = diffLayout(width, this.padding);
 			this.queue.enqueue(this, (signal) => this.load(contentWidth, generation, signal));
 		}
 
 		// Preserve array identity so Pi's parent containers can reuse their caches too.
 		if (this.renderedLines) return this.renderedLines;
-		const component = this.hasOutput ? this.text : this.fallback;
-		this.renderedLines = component.render(width).map((line) => this.background(truncateToWidth(line, width)));
+		const lines =
+			this.output === undefined ? this.fallback.render(width) : wrapDiff(this.output, width, this.padding);
+		this.renderedLines = lines.map((line) => this.background(truncateToWidth(line, width)));
 		return this.renderedLines;
 	}
 
@@ -77,7 +112,6 @@ class DeltaDiff implements Component {
 
 	invalidate() {
 		this.renderedLines = undefined;
-		this.text.invalidate();
 		this.fallback.invalidate();
 	}
 
@@ -85,8 +119,7 @@ class DeltaDiff implements Component {
 		const output = await renderWithDelta(this.patch, width, this.cwd, signal);
 		if (signal.aborted || generation !== this.generation) return;
 
-		this.hasOutput = output !== undefined;
-		if (output !== undefined) this.text.setText(`\n${output}`);
+		this.output = output === undefined ? undefined : `\n${output}`;
 		this.renderedLines = undefined;
 		this.requestRender();
 	}
@@ -112,10 +145,9 @@ export default function (pi: ExtensionAPI) {
 						: "toolPendingBg";
 
 				// The built-in call renderer embeds a duplicate diff preview.
+				const title = theme.fg("toolTitle", theme.bold("edit"));
 				const box = new Box(context.outputPad, 1, (text) => theme.bg(background, text));
-				box.addChild(
-					new Text(`${theme.fg("toolTitle", theme.bold("edit"))} ${theme.fg("accent", path || "…")}`, 0, 0),
-				);
+				box.addChild(new Text(`${title} ${theme.fg("accent", path || "…")}`, 0, 0));
 				return box;
 			},
 			renderResult(result, options, theme, context) {
