@@ -26,7 +26,7 @@ M.run = function()
 	hl.curve("easeOut", { type = "bezier", points = { { 0.33, 1 }, { 0.68, 1 } } })
 
 	hl.animation({ leaf = "global", enabled = true, speed = 1.7, bezier = "easeOut" })
-	hl.animation({ leaf = "workspaces", enabled = true, speed = 1.8, bezier = "easeOut", style = "slidevert" })
+	hl.animation({ leaf = "workspaces", enabled = true, speed = 1.8, bezier = "easeOut", style = "slide" })
 	hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4, bezier = "default", style = "fade" })
 end
 

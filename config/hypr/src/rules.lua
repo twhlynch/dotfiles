@@ -1,3 +1,14 @@
+local root = require("src")
+
+hl.workspace_rule({
+	workspace = "1",
+	monitor = root.monitor1,
+	default = true,
+	persistent = true,
+})
+
+require("src.monitors").setup()
+
 hl.window_rule({
 	name = "pin",
 	match = { pin = true },

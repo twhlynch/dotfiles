@@ -1,4 +1,4 @@
-local root = require("src")
+local startup = require("src.startup")
 
 return function(first)
 	hl.exec_cmd("killall hypridle; hypridle")
@@ -12,8 +12,6 @@ return function(first)
 		hl.exec_cmd("wl-paste --type text --watch cliphist store")
 		hl.exec_cmd("wl-paste --type image --watch cliphist store")
 
-		hl.exec_cmd(root.browser, { workspace = "1 silent" })
-		hl.dispatch(hl.dsp.focus({ workspace = 2 }))
-		hl.exec_cmd(root.terminal, { workspace = "2 silent" })
+		startup.run()
 	end
 end
