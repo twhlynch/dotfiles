@@ -122,5 +122,10 @@ return {
 			severity = vim.diagnostic.severity.HINT,
 		},
 		nerdfont_cheatsheet = { enabled = true },
+		paste_history = {
+			enabled = true,
+			key = "<leader><A-p>",
+			max = 100,
+		},
 	},
 }
