@@ -3,6 +3,25 @@ local autostart = require("src.autostart")
 local actions = require("src.actions")
 local bind = actions.bind
 
+hl.gesture({ fingers = 3, direction = "horizontal", action = "scroll_move", scale = -1 })
+hl.gesture({ fingers = 4, direction = "horizontal", action = "workspace" })
+for _, gesture in ipairs({ { fingers = 5 }, { fingers = 4, mods = root.mod } }) do
+	for direction, workspace in pairs({ left = "-1", right = "+1" }) do
+		hl.gesture({
+			fingers = gesture.fingers,
+			mods = gesture.mods,
+			direction = direction,
+			action = {
+				finish = function(event)
+					if not event.cancelled then
+						hl.dispatch(hl.dsp.window.move({ workspace = workspace, follow = false }))
+					end
+				end,
+			},
+		})
+	end
+end
+
 -- Windows
 
 bind({ root.mod, "SHIFT", "R" }, function()

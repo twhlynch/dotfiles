@@ -50,6 +50,14 @@ hl.config({
 		enabled = true,
 	},
 
+	gestures = {
+		workspace_swipe_invert = true,
+		scrolling = {
+			move_snap_to_grid = true,
+			move_snap_cursor = false,
+		},
+	},
+
 	input = {
 		sensitivity = 0.1,
 		float_switch_override_focus = 0,
