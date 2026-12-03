@@ -36,8 +36,8 @@ bind({ root.mod, "F" }, hl.dsp.window.fullscreen({ mode = 1, action = "toggle" }
 bind({ root.mod, "SHIFT", "F" }, hl.dsp.window.fullscreen())
 
 local resize_large = 80
-bind({ root.mod, "ALT", "H" }, hl.dsp.window.resize({ x = -resize_large, y = 0, relative = true }))
-bind({ root.mod, "ALT", "L" }, hl.dsp.window.resize({ x = resize_large, y = 0, relative = true }))
+bind({ root.mod, "ALT", "H" }, actions.resize_width(-resize_large))
+bind({ root.mod, "ALT", "L" }, actions.resize_width(resize_large))
 bind({ root.mod, "ALT", "K" }, hl.dsp.window.resize({ x = 0, y = resize_large, relative = true }))
 bind({ root.mod, "ALT", "J" }, hl.dsp.window.resize({ x = 0, y = -resize_large, relative = true }))
 bind({ root.mod, "CTRL", "H" }, hl.dsp.focus({ monitor = 0 }))

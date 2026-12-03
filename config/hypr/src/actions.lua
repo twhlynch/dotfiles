@@ -31,6 +31,24 @@ M.open_terminal = function()
 	return hl.dsp.exec_cmd(root.terminal)
 end
 
+---@param pixels number
+---@return fun(): nil
+M.resize_width = function(pixels)
+	return function()
+		local window = hl.get_active_window()
+		if not window then
+			return
+		end
+		if not window.floating and window.workspace.tiled_layout == "scrolling" then
+			local monitor = window.monitor
+			local width = monitor.width / monitor.scale - monitor.reserved.left - monitor.reserved.right
+			hl.dispatch(hl.dsp.layout(string.format("colresize %+.8f", pixels / width)))
+		else
+			hl.dispatch(hl.dsp.window.resize({ window = window, x = pixels, y = 0, relative = true }))
+		end
+	end
+end
+
 ---@return nil
 M.toggle_float = function()
 	hl.dispatch(hl.dsp.window.pin({ action = "disable" }))
