@@ -68,6 +68,7 @@ local formatters = {
 	astro = { "prettier" },
 	vue = { "prettier" },
 	svg = { "prettier" },
+	xml = { "prettier" },
 	markdown = { "prettier" },
 	nix = { "nixfmt" },
 }
@@ -181,7 +182,7 @@ return {
 				},
 				prettier = {
 					prepend_args = function(_, ctx)
-						if ctx.filename:match("%.svg$") then
+						if ctx.filename:match("%.svg$") or ctx.filename:match("%.xml$") then
 							return { "--parser", "html" }
 						end
 						return {}
