@@ -153,6 +153,22 @@ return {
 					highlights.IncSearch = { fg = c.delta, bold = true }
 
 					highlights["@label.special.lc3"] = { link = "@function.lc3" }
+
+					highlights["@callout.note"] = { fg = c.fg }
+					highlights["@callout.note.title"] = { fg = c.hint, bold = true }
+					highlights["@callout.note.marker"] = { fg = c.hint, bold = true }
+					highlights["@callout.tip"] = { fg = c.fg }
+					highlights["@callout.tip.title"] = { fg = c.plus, bold = true }
+					highlights["@callout.tip.marker"] = { fg = c.plus, bold = true }
+					highlights["@callout.important"] = { fg = c.fg }
+					highlights["@callout.important.title"] = { fg = c.parameter, bold = true }
+					highlights["@callout.important.marker"] = { fg = c.parameter, bold = true }
+					highlights["@callout.warning"] = { fg = c.fg }
+					highlights["@callout.warning.title"] = { fg = c.warning, bold = true }
+					highlights["@callout.warning.marker"] = { fg = c.warning, bold = true }
+					highlights["@callout.caution"] = { fg = c.fg }
+					highlights["@callout.caution.title"] = { fg = c.error, bold = true }
+					highlights["@callout.caution.marker"] = { fg = c.error, bold = true }
 				end,
 			})
 			vim.cmd("colorscheme vague")
