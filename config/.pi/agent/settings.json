@@ -1,6 +1,13 @@
 {
 	"defaultThinkingLevel": "medium",
 	"showHardwareCursor": true,
+	"notices": {
+		"cacheMisses": true,
+		"compactionCosts": true,
+		"reasoningDrop": true
+	},
+	"defaultTools": ["+codemode"],
+	"doubleEscapeAction": "none",
 	"lastChangelogVersion": "1.7.0",
 	"packages": ["npm:pi-sandbox", "npm:@ff-labs/pi-fff"],
 	"theme": "vague"
