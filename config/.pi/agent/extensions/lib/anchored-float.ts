@@ -32,6 +32,10 @@ export type FloatState = {
 export type AnchoredFloatOptions = {
 	corner?: FloatCorner;
 	padding?: number;
+	/** Vertical offset from the selected corner, in rendered rows. */
+	rowOffset?: number;
+	/** Limit interaction to child rows [start, end), e.g. one code block. */
+	hoverRows?: { start: number; end: number };
 	/** Return the styled badge to float, or undefined to hide it. */
 	render: (state: FloatState, theme: Theme) => string | undefined;
 	/** Called on left-click over the float. Return false to skip rerendering. */
@@ -48,6 +52,10 @@ export class AnchoredFloat implements Component {
 		private options: AnchoredFloatOptions,
 		private readonly host: AnchoredFloatHost,
 	) {}
+
+	get isHovered() {
+		return this.hovered;
+	}
 
 	update(options: Partial<AnchoredFloatOptions>) {
 		this.options = { ...this.options, ...options };
@@ -75,9 +83,9 @@ export class AnchoredFloat implements Component {
 	private placement(width: number, height: number, badgeWidth: number) {
 		const corner = this.options.corner ?? "top-right";
 		const margin = Math.min(this.options.padding ?? 0, Math.max(0, Math.floor((width - 1) / 2)));
-		const row = corner.startsWith("bottom") ? height - 1 : 0;
+		const row = (corner.startsWith("bottom") ? height - 1 : 0) + (this.options.rowOffset ?? 0);
 		const col = corner.endsWith("left") ? margin : width - margin - badgeWidth;
-		if (row < 0 || col < margin || col + badgeWidth > width - margin) return undefined;
+		if (row < 0 || row >= height || col < margin || col + badgeWidth > width - margin) return undefined;
 		return { row, col };
 	}
 
@@ -111,9 +119,20 @@ export class AnchoredFloat implements Component {
 	}
 
 	handleMouse(event: TuiMouseEvent) {
+		const rows = this.options.hoverRows;
+		if (rows && (event.y < rows.start || event.y >= rows.end)) return this.child.handleMouse?.(event);
+
+		// Nested floats handle their own regions, except where this badge overlaps.
+		const overFloat = this.isOverFloat(event, true);
+		if (!overFloat) {
+			const childResult = this.child.handleMouse?.(event);
+			if (childResult) return childResult;
+		}
+
 		if (event.type === "move") {
-			const onFloat = this.isOverFloat(event, true);
-			return this.host.markHovered(this, onFloat) ? { handled: true, render: true } : undefined;
+			// Keep ownership even when hover is unchanged, so an enclosing float
+			// cannot steal it while the pointer moves within this child.
+			return { handled: true, render: this.host.markHovered(this, overFloat) };
 		}
 		if (event.button !== "left" || !this.options.onClick || !this.isOverFloat(event)) return undefined;
 
@@ -122,6 +141,7 @@ export class AnchoredFloat implements Component {
 			this.cache = undefined;
 			return { handled: true, render: this.options.onClick() !== false };
 		}
+
 		return undefined;
 	}
 }
@@ -169,9 +189,10 @@ export class AnchoredFloatHost {
 
 	markHovered(target: AnchoredFloat, onFloat: boolean) {
 		this.hoverHit = true;
-		const prevChanged = this.hovered && this.hovered !== target ? this.hovered.setHover(false, false) : false;
+		const previous = this.hovered;
+		const previousChanged = previous !== undefined && previous !== target && previous.setHover(false, false);
 		this.hovered = target;
-		return target.setHover(true, onFloat) || prevChanged;
+		return target.setHover(true, onFloat) || previousChanged;
 	}
 
 	private clearHover() {
