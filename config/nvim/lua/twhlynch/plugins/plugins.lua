@@ -14,6 +14,9 @@ return {
 			enabled = false,
 			key = "<leader>bf",
 		},
+		oil_blame = {
+			enabled = true,
+		},
 		copy_lspconfig = {
 			enabled = true,
 			key = "<leader>LSP",
