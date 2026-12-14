@@ -75,3 +75,13 @@ customCommands:
     command: 'git fetch --all --prune'
     context: 'global'
     description: 'Fetch all and prune'
+
+  - key: 'P'
+    command: |
+      if git log @{upstream}..HEAD --format=%s | grep -q '^WIP'; then
+        echo 'Error: Cannot push while unpushed WIP commits exist!'
+        exit 1
+      fi
+      git push
+    context: 'global'
+    description: 'Push'
