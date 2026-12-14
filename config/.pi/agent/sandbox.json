@@ -4,9 +4,34 @@
 	"allowSystemTemp": true,
 	"enableAccessRequestTool": true,
 	"filesystem": {
-		"allowRead": [".", "/tmp", "~/.agents", "~/.pi", "~/.local/share/nvim/lazy"],
-		"allowWrite": [".", "/tmp", "~/.agents", "~/.pi"],
-		"denyRead": [],
+		"allowRead": [
+			//
+			".",
+			"/tmp",
+			"~/.agents",
+			"~/.pi",
+			"~/.local/share/nvim/lazy",
+			"~/code",
+			"~/dotfiles",
+			"~/Documents",
+			"~/Downloads"
+		],
+		"allowWrite": [
+			//
+			".",
+			"/tmp",
+			"~/.agents",
+			"~/.pi",
+		],
+		"denyRead": [
+			//
+			"~",
+			".env",
+			"*.env",
+			".env.*",
+			"*.pem",
+			"*.key"
+		],
 		"denyWrite": []
 	},
 	"network": {
