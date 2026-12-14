@@ -100,3 +100,7 @@ global.tex_flavor = "latex"
 -- opt in to .nvim.lua with prompt
 o.exrc = true
 o.secure = true
+
+-- send mouse move events
+opt.mouse = "a"
+opt.mousemoveevent = true
