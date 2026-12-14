@@ -3,7 +3,7 @@ local o = vim.o
 local global = vim.g
 
 -- bar cursor in insert mode
-opt.guicursor = "n-v-c-sm:block,i-ci-ve:ver25,r-cr-o:hor20"
+opt.guicursor = "n-v-c-sm:block,i-ci-ve-t:ver25,r-cr-o:hor20"
 
 -- enable line numbers
 opt.number = true
