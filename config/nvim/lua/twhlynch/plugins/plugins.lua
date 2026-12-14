@@ -130,5 +130,22 @@ return {
 			key = "<leader><A-p>",
 			max = 100,
 		},
+		pi = {
+			enabled = true,
+			key = "<leader>pi",
+			win = {
+				position = "float",
+				relative = "editor",
+				border = "rounded",
+				width = 0.5,
+				height = function()
+					return vim.o.lines - vim.o.cmdheight - 3
+				end,
+				row = 0,
+				col = -1,
+				backdrop = false,
+				zindex = 50,
+			},
+		},
 	},
 }
