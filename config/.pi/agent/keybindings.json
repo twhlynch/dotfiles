@@ -1,5 +1,6 @@
 {
 	"$schema": "https://pi.dev/schemas/keybindings.schema.json",
 	"tui.editor.undo": "alt+z",
-	"/reload": "ctrl+shift+r"
+	"/reload": "ctrl+shift+r",
+	"/todos": "alt+t"
 }
