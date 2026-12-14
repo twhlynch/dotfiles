@@ -13,6 +13,7 @@ fi
 
 zsh-start-desktop() {
 	[ -z "$DISPLAY" ] || [ "$TTY" = "$DESKTOP_TTY" ] || return
+	echo "Press [Enter] to continue..."
 	read -r _
 	start-hyprland
 }
