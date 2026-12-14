@@ -26,14 +26,14 @@ opt.wrap = false
 -- when wrapping do it by words
 opt.linebreak = true
 -- indent wrapped lines to match
-vim.o.breakindent = true
+o.breakindent = true
 
 -- default dont highlight search term
 opt.hlsearch = false
 opt.incsearch = true
 
 -- use already opened buffers
-vim.o.switchbuf = "usetab,uselast,split"
+o.switchbuf = "usetab,uselast,split"
 
 -- no swapfile
 opt.swapfile = false
@@ -87,7 +87,7 @@ opt.winborder = "rounded"
 
 -- window splits are to the right and bottom
 opt.splitright = true
-vim.o.splitbelow = true
+o.splitbelow = true
 
 -- dont autofix eol
 opt.fixendofline = false
@@ -98,5 +98,5 @@ opt.endoffile = false
 global.tex_flavor = "latex"
 
 -- opt in to .nvim.lua with prompt
-vim.o.exrc = true
-vim.o.secure = true
+o.exrc = true
+o.secure = true
