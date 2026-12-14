@@ -371,6 +371,7 @@ return {
 								col = width - math.floor(width * percent),
 								row = 0,
 								height = height,
+								zindex = 49,
 							})
 
 							local group = vim.api.nvim_create_augroup("OilPreviewResize", { clear = true })
