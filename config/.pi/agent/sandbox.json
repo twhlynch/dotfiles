@@ -14,7 +14,8 @@
 			"~/code",
 			"~/dotfiles",
 			"~/Documents",
-			"~/Downloads"
+			"~/Downloads",
+			"/nix/store"
 		],
 		"allowWrite": [
 			//
@@ -28,9 +29,7 @@
 			"~",
 			".env",
 			"*.env",
-			".env.*",
-			"*.pem",
-			"*.key"
+			".env.*"
 		],
 		"denyWrite": []
 	},
