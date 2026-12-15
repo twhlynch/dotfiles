@@ -8,6 +8,9 @@
 	},
 	"defaultTools": ["+codemode"],
 	"doubleEscapeAction": "none",
+	"inputHistory": {
+		"ignore": ["/reload", ":q", "/todos"]
+	},
 	"lastChangelogVersion": "1.7.0",
 	"packages": ["npm:pi-sandbox", "npm:@ff-labs/pi-fff", "git:github.com/twhlynch/bakery"],
 	"theme": "vague"
