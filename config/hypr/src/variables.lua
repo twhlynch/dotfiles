@@ -59,6 +59,8 @@ hl.config({
 	},
 
 	input = {
+		kb_options = "caps:escape",
+
 		sensitivity = 0.1,
 		float_switch_override_focus = 0,
 
