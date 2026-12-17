@@ -10,6 +10,18 @@
 					"name": "Qwen 2.5 0.5B",
 					"input": ["text"],
 					"reasoning": false
+				},
+				{
+					"id": "qwen2.5-coder:3b",
+					"name": "Qwen 2.5 Coder 3B",
+					"input": ["text"],
+					"reasoning": false
+				},
+				{
+					"id": "qwen3:1.7b",
+					"name": "Qwen 3 1.7B",
+					"input": ["text"],
+					"reasoning": false
 				}
 			]
 		}

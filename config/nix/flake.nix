@@ -27,6 +27,17 @@
 
       pkgs = import nixpkgs {
         inherit system;
+        config.allowUnfreePredicate =
+          pkg:
+          builtins.elem (nixpkgs.lib.getName pkg) [
+            "cuda_cudart"
+            "cuda_nvcc"
+            "libcublas"
+            "cccl"
+            "libnvvm"
+            "cuda_crt"
+            "cuda_nvrtc"
+          ];
         overlays = [
           (final: prev: {
             # rewrite the dependency tree of hyprlock to swap out standard linux-pam
@@ -42,6 +53,17 @@
           })
         ];
       };
+
+      ollamaGpu = pkgs.writeShellScriptBin "ollama" ''
+        export LD_LIBRARY_PATH="${
+          pkgs.lib.makeLibraryPath [
+            pkgs.glibc
+            pkgs.stdenv.cc.cc.lib
+          ]
+        }:/lib/x86_64-linux-gnu''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+        exec ${pkgs.ollama-cuda}/bin/ollama "$@"
+      '';
 
       # combination of multiple python versions
       /*nixfmt:disable*/
@@ -121,6 +143,7 @@
           waybar
           wl-clipboard
           cliphist
+          ollamaGpu
 
           lua
           luarocks

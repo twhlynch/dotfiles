@@ -7,6 +7,7 @@ return function(first)
 	hl.exec_cmd("killall dunst; dunst")
 	hl.exec_cmd("vicinae server")
 	hl.exec_cmd("nm-applet --indicator")
+	hl.exec_cmd("ollama serve")
 
 	if first then
 		hl.exec_cmd("wl-paste --type text --watch cliphist store")
