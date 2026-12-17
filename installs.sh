@@ -82,6 +82,8 @@ brew install \
 	mo \
 	ast-grep
 
+curl -fsSL https://pi.dev/install.sh | sh
+
 brew install ffmpeg-full imagemagick-full
 brew link ffmpeg-full imagemagick-full -f --overwrite
 
